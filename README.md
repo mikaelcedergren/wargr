@@ -73,7 +73,9 @@ Body-first composition and subsequent supporting copy are instructed
 within one request, not separate automated editorial passes. Format validation does not certify
 voice, truth, or audience response.
 
-Sign in as `admin` using the password configured in `.env.web`. Set
+On this Mac, `cx wargr` selects isolated owner development and the [personal preview login](../PERSONAL-DEVELOPMENT.md#personal-preview-logins).
+The personal web process reads `WARGR_STUDIO_USERNAME`, `WARGR_STUDIO_PASSWORD` and a separate `WARGR_STUDIO_SESSION_SECRET` from the Git-ignored, mode-`0600` `.env.owner`.
+On the shared server, sign in as `admin` using the password configured in `.env.web`. Set
 `WARGR_STUDIO_USERNAME=admin` and `WARGR_STUDIO_PASSWORD` to the password you want.
 The password is stored directly in this private, Git-ignored, mode-`0600` file; the server hashes
 it in memory at startup. The generic `.env` file is not loaded.

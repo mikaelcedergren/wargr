@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { loadPrivateEnvironmentFile } from '@mikaelcedergren/cx-framework/server/private-environment';
 import { spawn } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -38,11 +39,29 @@ export function createDevelopmentEnvironments(
   if (server.ARTICLE_POLISH_ENABLED === undefined && existsSync(resolve(root, '.env.worker'))) {
     server.ARTICLE_POLISH_ENABLED = '1';
   }
+  const web = { ...server };
+  if (owner) {
+    const keys = new Set([
+      'WARGR_STUDIO_USERNAME',
+      'WARGR_STUDIO_PASSWORD',
+      'WARGR_STUDIO_SESSION_SECRET',
+    ]);
+    loadPrivateEnvironmentFile({
+      allowedKeys: keys,
+      environment: web,
+      file: resolve(root, '.env.owner'),
+      mode: 'required-authoritative',
+    });
+    for (const key of keys) {
+      if (!web[key]) throw new Error(`Configure ${key} in .env.owner.`);
+    }
+  }
   const browser = { ...server };
   delete browser.PORT;
   return Object.freeze({
     browser: Object.freeze(browser),
-    server: Object.freeze(server),
+    server: Object.freeze(web),
+    worker: Object.freeze(server),
   });
 }
 
@@ -85,7 +104,7 @@ export function startDevelopment({ owner = false } = {}) {
       stdio: 'inherit',
     }),
     spawn('server/node_modules/.bin/tsx', ['watch', 'server/src/worker.ts'], {
-      env: environments.server,
+      env: environments.worker,
       stdio: 'inherit',
     }),
     spawn(
